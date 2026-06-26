@@ -6,6 +6,9 @@ build-backend = "setuptools.build_meta"
 name = "nova-auth"
 version = "0.1.0"
 description = "Warranted BI/AI action authorization control plane"
+authors = [{ name = "Edel-datsci", email = "semanatedel@gmail.com" }]
+maintainers = [{ name = "Edel-datsci", email = "semanatedel@gmail.com" }]
+license = { file = "LICENSE" }
 requires-python = ">=3.12"
 dependencies = [
   "fastapi>=0.115",

@@ -1,0 +1,31 @@
+{
+  "assets": [
+    {
+      "path": "weights/qwen2.5-0.5b-instruct-q4_k_m.gguf",
+      "role": "model",
+      "sha256": "sha256:74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "size_bytes": 491400032
+    },
+    {
+      "path": "LICENSE.txt",
+      "role": "license",
+      "sha256": "sha256:832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+      "size_bytes": 11343
+    }
+  ],
+  "bundle_type": "embedded_slm_assets",
+  "external_network_required": false,
+  "license_id": "apache-2.0",
+  "model_format": "gguf",
+  "model_id": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+  "notes": [
+    "Build-time provisioned asset for offline proposal-only runtime.",
+    "Runtime must not download model files or call external APIs."
+  ],
+  "production_authority": false,
+  "proposal_only": true,
+  "provider": "Qwen",
+  "runtime": "llama_cpp",
+  "runtime_download_allowed": false,
+  "schema_version": "1.0"
+}

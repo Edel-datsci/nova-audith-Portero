@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'">
+  <title>NOVA-AUTH · Panel de gobernanza</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="login" class="login hidden">
+    <div class="login-card">
+      <div class="brand"><span class="brand-dot"></span> NOVA-AUTH</div>
+      <h1 data-i18n="login_title">Sesión requerida</h1>
+      <p data-i18n="login_help">Abre el enlace de acceso que la aplicación mostró al arrancar
+        (incluye un código de un solo uso). Si caducó, reinicia la aplicación para generar uno nuevo.</p>
+      <p class="muted" data-i18n="login_note">El panel solo funciona en esta máquina (127.0.0.1) y nunca envía datos fuera.</p>
+    </div>
+  </div>
+
+  <div id="app" class="app hidden">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-dot"></span> NOVA-AUTH</div>
+      <nav>
+        <a href="#/home" data-route="home" data-i18n="nav_home">Resumen</a>
+        <a href="#/decisions" data-route="decisions" data-i18n="nav_decisions">Decisiones</a>
+        <a href="#/warrants" data-route="warrants" data-i18n="nav_warrants">Warrants</a>
+        <a href="#/audit" data-route="audit" data-i18n="nav_audit">Auditoría</a>
+        <a href="#/settings" data-route="settings" data-i18n="nav_settings">Ajustes</a>
+      </nav>
+      <div class="sidebar-foot">
+        <button id="lang-toggle" class="ghost" type="button">EN</button>
+        <span class="muted" data-i18n="local_only">Solo local · offline</span>
+      </div>
+    </aside>
+
+    <main class="content">
+      <section id="view-home" class="view">
+        <h1 data-i18n="home_title">Tu automatización, bajo control</h1>
+        <p class="subtitle" id="home-window"></p>
+        <div class="cards" id="summary-cards"></div>
+        <div class="panel-block">
+          <h2 data-i18n="home_protection">Lo que NOVA-AUTH interceptó</h2>
+          <p id="protection-line" class="big-line"></p>
+          <p class="muted" data-i18n="home_protection_note">Acciones automatizadas que no se ejecutaron porque su evidencia no justificaba su impacto.</p>
+        </div>
+        <div class="panel-block" id="risk-block">
+          <h2 data-i18n="home_risks">Señales de riesgo</h2>
+          <ul id="risk-flags"></ul>
+        </div>
+        <div class="panel-block">
+          <h2 data-i18n="vr_title">Informe de valor</h2>
+          <p class="muted" data-i18n="vr_help">Guarda un resumen semanal verificable de lo que el sistema interceptó.</p>
+          <button id="value-report-btn" class="ghost" type="button" data-i18n="vr_btn">Guardar informe semanal</button>
+          <p id="value-report-result" class="muted"></p>
+        </div>
+      </section>
+
+      <section id="view-decisions" class="view hidden">
+        <h1 data-i18n="dec_title">Decisiones</h1>
+        <div class="toolbar">
+          <select id="decision-filter">
+            <option value="" data-i18n="dec_all">Todas</option>
+            <option value="ALLOW">ALLOW</option>
+            <option value="DENY">DENY</option>
+            <option value="PROBE">PROBE</option>
+            <option value="DEGRADE">DEGRADE</option>
+            <option value="HUMAN_APPROVAL">HUMAN_APPROVAL</option>
+          </select>
+          <span class="muted" id="decisions-count"></span>
+        </div>
+        <div id="decisions-list" class="table"></div>
+      </section>
+
+      <section id="view-warrants" class="view hidden">
+        <h1 data-i18n="war_title">Warrants</h1>
+        <div class="panel-block">
+          <h2 data-i18n="war_expiring">Caducan pronto</h2>
+          <div id="warrants-expiring" class="table"></div>
+        </div>
+        <div class="panel-block">
+          <h2 data-i18n="war_denied">Acciones más denegadas</h2>
+          <div id="top-denied" class="table"></div>
+        </div>
+      </section>
+
+      <section id="view-audit" class="view hidden">
+        <h1 data-i18n="aud_title">Auditoría</h1>
+        <p data-i18n="aud_help">Genera un paquete ZIP verificable (con manifest de hashes y cadena de integridad) para compartir con tu asesor o auditor.</p>
+        <button id="export-btn" class="primary" type="button" data-i18n="aud_export">Exportar paquete de auditoría</button>
+        <div id="export-result" class="panel-block hidden"></div>
+      </section>
+
+      <section id="view-settings" class="view hidden">
+        <h1 data-i18n="set_title">Ajustes</h1>
+        <div class="panel-block">
+          <h2 data-i18n="set_modes">Modo de aplicación por dominio</h2>
+          <p class="muted" data-i18n="set_modes_help">Observar: registra sin bloquear. Avisar: ejecuta avisando. Bloquear: aplica las reglas de verdad. Cada cambio queda firmado en el ledger.</p>
+          <div id="modes-list" class="table"></div>
+        </div>
+        <div class="panel-block">
+          <h2 data-i18n="set_backup">Copia de seguridad de claves</h2>
+          <p class="muted" data-i18n="set_backup_help">Crea una copia cifrada de tus claves de firma protegida con una contraseña (mínimo 12 caracteres). Guárdala fuera de este equipo.</p>
+          <div class="toolbar">
+            <input id="backup-password" type="password" minlength="12" autocomplete="new-password"
+                   data-i18n-ph="set_backup_ph" placeholder="Contraseña de la copia">
+            <button id="backup-btn" class="ghost" type="button" data-i18n="set_backup_btn">Crear copia cifrada</button>
+          </div>
+          <p id="backup-result" class="muted"></p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="wizard" class="overlay hidden">
+    <div class="wizard-card">
+      <div class="brand"><span class="brand-dot"></span> NOVA-AUTH</div>
+      <div id="wizard-step-1" class="wizard-step">
+        <h1 data-i18n="wz_welcome">Bienvenido</h1>
+        <p data-i18n="wz_lang">Elige tu idioma:</p>
+        <div class="toolbar">
+          <button class="primary" type="button" data-wizard-lang="es">Español</button>
+          <button class="ghost" type="button" data-wizard-lang="en">English</button>
+        </div>
+      </div>
+      <div id="wizard-step-2" class="wizard-step hidden">
+        <h1 data-i18n="wz_mode_title">¿Cómo quieres empezar?</h1>
+        <p data-i18n="wz_mode_help">Recomendado: empieza observando. Verás todo lo que tus automatizaciones intentan sin bloquear nada; cuando confíes en las reglas, sube a bloquear.</p>
+        <div class="mode-options">
+          <button class="mode-option" type="button" data-wizard-mode="observe">
+            <strong data-i18n="wz_observe">Observar</strong>
+            <span class="muted" data-i18n="wz_observe_d">Registra sin bloquear (recomendado)</span>
+          </button>
+          <button class="mode-option" type="button" data-wizard-mode="warn">
+            <strong data-i18n="wz_warn">Avisar</strong>
+            <span class="muted" data-i18n="wz_warn_d">Ejecuta, pero avisa de lo que habría bloqueado</span>
+          </button>
+          <button class="mode-option" type="button" data-wizard-mode="deny">
+            <strong data-i18n="wz_deny">Bloquear</strong>
+            <span class="muted" data-i18n="wz_deny_d">Aplica las reglas desde el primer día</span>
+          </button>
+        </div>
+      </div>
+      <div id="wizard-step-3" class="wizard-step hidden">
+        <h1 data-i18n="wz_done_title">Listo</h1>
+        <p id="wizard-summary"></p>
+        <p class="muted" id="wizard-data-dir"></p>
+        <p class="muted" data-i18n="wz_backup_hint">Consejo: crea la copia de seguridad cifrada de tus claves en Ajustes.</p>
+        <button id="wizard-finish" class="primary" type="button" data-i18n="wz_finish">Entrar al panel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

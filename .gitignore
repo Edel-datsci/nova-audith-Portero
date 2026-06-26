@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Test / lint / type caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.hypothesis/
+.coverage
+coverage.xml
+htmlcov/
+
+# Editor folders
+.idea/
+.vscode/
+
+# Secrets and local runtime state
+.secrets/
+*.secret
+nova-auth.toml
+*.sqlite
+*.sqlite3
+*.db
+data/
+artifacts/
+
+# Large model weights (provisioned separately, never committed)
+models/slm/weights/
+*.gguf
+
+# OS noise
+.DS_Store
+Thumbs.db

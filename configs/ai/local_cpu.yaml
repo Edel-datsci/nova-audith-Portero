@@ -1,0 +1,7 @@
+schema_version: "1.0"
+provider: local_rules
+mode: proposal_only
+profile: local_cpu
+confidence_threshold: 0.5
+requires_model_download: false
+production_authority: false

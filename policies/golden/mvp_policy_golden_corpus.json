@@ -1,0 +1,642 @@
+{
+  "schema_version": "1.0",
+  "corpus_id": "mvp_policy_golden_corpus_v1",
+  "description": "Golden corpus for desktop local policy runtime equivalence. Every case must evaluate identically (decision + required reason) in OPA (policies/nova_auth.rego) and in the in-process adapter (nova_auth/adapters/policy_opa/client.py). Covers the mandatory cases from the OPA/policy runtime hardening amendment.",
+  "supported_domains": ["internal_bi_reporting_ops_sales"],
+  "supported_action_classes": ["A0", "A1", "A2", "A3", "A4", "A5"],
+  "equivalence_scope": "decision_and_required_reason",
+  "cases": [
+    {
+      "case_id": "allow_a1_l1_low_risk",
+      "amendment_requirement": "valid lower-risk allow case",
+      "expected": {"decision": "ALLOW", "must_include_reason": "tier_sufficient"},
+      "input": {
+        "policy": {"bundle_id": "golden_corpus"},
+        "action": {
+          "id": "act_golden_001",
+          "type": "generate_metric_alert",
+          "class": "A1",
+          "registered": true,
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 7, "population_pct": 1},
+          "parameters": {"budget": 500}
+        },
+        "warrant": {
+          "present": true,
+          "tier": "L1",
+          "signature_valid": true,
+          "revoked": false,
+          "expired": false,
+          "issuer_authorized": true,
+          "synthetic_evidence": false,
+          "allowed_action_classes": ["A1", "A2"],
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 14, "valid_action_types": ["generate_metric_alert"]},
+          "caps": {"max_population_pct": 20, "max_budget": 1000}
+        },
+        "context": {"environment": "prod", "mode": "deny"}
+      }
+    },
+    {
+      "case_id": "probe_a4_l1_automation_blocked",
+      "amendment_requirement": "L1 evidence denied for A4 automation (probe, never executes)",
+      "expected": {"decision": "PROBE", "must_include_reason": "a4_requires_l3_minimum", "must_include_obligation": "do_not_execute"},
+      "input": {
+        "policy": {"bundle_id": "golden_corpus"},
+        "action": {
+          "id": "act_golden_002",
+          "type": "generate_metric_alert",
+          "class": "A4",
+          "registered": true,
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 7, "population_pct": 1},
+          "parameters": {"budget": 500}
+        },
+        "warrant": {
+          "present": true,
+          "tier": "L1",
+          "signature_valid": true,
+          "revoked": false,
+          "expired": false,
+          "issuer_authorized": true,
+          "synthetic_evidence": false,
+          "allowed_action_classes": ["A4"],
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 14, "valid_action_types": ["generate_metric_alert"]},
+          "caps": {"max_population_pct": 20, "max_budget": 1000}
+        },
+        "context": {"environment": "prod", "mode": "deny"}
+      }
+    },
+    {
+      "case_id": "deny_a5_l1_automation",
+      "amendment_requirement": "L1 evidence denied for A5 automation",
+      "expected": {"decision": "DENY", "must_include_reason": "warrant_tier_lower_than_required"},
+      "input": {
+        "policy": {"bundle_id": "golden_corpus"},
+        "action": {
+          "id": "act_golden_003",
+          "type": "generate_metric_alert",
+          "class": "A5",
+          "registered": true,
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 7, "population_pct": 1},
+          "parameters": {"budget": 500}
+        },
+        "warrant": {
+          "present": true,
+          "tier": "L1",
+          "signature_valid": true,
+          "revoked": false,
+          "expired": false,
+          "issuer_authorized": true,
+          "synthetic_evidence": false,
+          "allowed_action_classes": ["A5"],
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 14, "valid_action_types": ["generate_metric_alert"]},
+          "caps": {"max_population_pct": 20, "max_budget": 1000}
+        },
+        "context": {"environment": "prod", "mode": "deny"}
+      }
+    },
+    {
+      "case_id": "deny_missing_warrant",
+      "amendment_requirement": "missing warrant deny",
+      "expected": {"decision": "DENY", "must_include_reason": "no_warrant"},
+      "input": {
+        "policy": {"bundle_id": "golden_corpus"},
+        "action": {
+          "id": "act_golden_004",
+          "type": "generate_metric_alert",
+          "class": "A2",
+          "registered": true,
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 7, "population_pct": 1},
+          "parameters": {}
+        },
+        "warrant": {"present": false},
+        "context": {"environment": "prod", "mode": "deny"}
+      }
+    },
+    {
+      "case_id": "deny_stale_expired_warrant",
+      "amendment_requirement": "stale warrant deny",
+      "expected": {"decision": "DENY", "must_include_reason": "expired_warrant"},
+      "input": {
+        "policy": {"bundle_id": "golden_corpus"},
+        "action": {
+          "id": "act_golden_005",
+          "type": "generate_metric_alert",
+          "class": "A1",
+          "registered": true,
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 7, "population_pct": 1},
+          "parameters": {"budget": 500}
+        },
+        "warrant": {
+          "present": true,
+          "tier": "L1",
+          "signature_valid": true,
+          "revoked": false,
+          "expired": true,
+          "issuer_authorized": true,
+          "synthetic_evidence": false,
+          "allowed_action_classes": ["A1"],
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 14, "valid_action_types": ["generate_metric_alert"]},
+          "caps": {"max_population_pct": 20, "max_budget": 1000}
+        },
+        "context": {"environment": "prod", "mode": "deny"}
+      }
+    },
+    {
+      "case_id": "deny_unknown_unregistered_action",
+      "amendment_requirement": "unknown action deny",
+      "expected": {"decision": "DENY", "must_include_reason": "unknown_action_type"},
+      "input": {
+        "policy": {"bundle_id": "golden_corpus"},
+        "action": {
+          "id": "act_golden_006",
+          "type": "totally_unknown_mutation",
+          "class": "A2",
+          "registered": false,
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 7, "population_pct": 1},
+          "parameters": {}
+        },
+        "warrant": {
+          "present": true,
+          "tier": "L4",
+          "signature_valid": true,
+          "revoked": false,
+          "expired": false,
+          "issuer_authorized": true,
+          "synthetic_evidence": false,
+          "allowed_action_classes": ["A2"],
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 14, "valid_action_types": ["totally_unknown_mutation"]},
+          "caps": {"max_population_pct": 20, "max_budget": 1000}
+        },
+        "context": {"environment": "prod", "mode": "deny"}
+      }
+    },
+    {
+      "case_id": "deny_out_of_domain_action",
+      "amendment_requirement": "out-of-domain action deny",
+      "expected": {"decision": "DENY", "must_include_reason": "outside_mvp_action_type_default_deny"},
+      "input": {
+        "policy": {"bundle_id": "golden_corpus"},
+        "action": {
+          "id": "act_golden_007",
+          "type": "apply_discount_automatic",
+          "class": "A2",
+          "registered": true,
+          "classification_reasons": ["outside_mvp_action_type_default_deny"],
+          "policy_actions": ["deny_outside_mvp_action"],
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 7, "population_pct": 1},
+          "parameters": {"budget": 500}
+        },
+        "warrant": {
+          "present": true,
+          "tier": "L4",
+          "signature_valid": true,
+          "revoked": false,
+          "expired": false,
+          "issuer_authorized": true,
+          "synthetic_evidence": false,
+          "allowed_action_classes": ["A2"],
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 14, "valid_action_types": ["apply_discount_automatic"]},
+          "caps": {"max_population_pct": 20, "max_budget": 1000}
+        },
+        "context": {"environment": "prod", "mode": "deny"}
+      }
+    },
+    {
+      "case_id": "deny_malformed_unknown_action_class",
+      "amendment_requirement": "malformed input deny",
+      "expected": {"decision": "DENY", "must_include_reason": "unknown_action_class", "must_include_obligation": "fail_closed"},
+      "input": {
+        "policy": {"bundle_id": "golden_corpus"},
+        "action": {
+          "id": "act_golden_008",
+          "type": "generate_metric_alert",
+          "class": "Z9",
+          "registered": true,
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 7, "population_pct": 1},
+          "parameters": {}
+        },
+        "warrant": {
+          "present": true,
+          "tier": "L4",
+          "signature_valid": true,
+          "revoked": false,
+          "expired": false,
+          "issuer_authorized": true,
+          "synthetic_evidence": false,
+          "allowed_action_classes": ["A1"],
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 14, "valid_action_types": ["generate_metric_alert"]},
+          "caps": {"max_population_pct": 20, "max_budget": 1000}
+        },
+        "context": {"environment": "prod", "mode": "deny"}
+      }
+    },
+    {
+      "case_id": "deny_agent_tool_mutation_without_pep",
+      "amendment_requirement": "agent-tool mutation deny without PEP context",
+      "expected": {"decision": "DENY", "must_include_reason": "write_without_pep_default_deny"},
+      "input": {
+        "policy": {"bundle_id": "golden_corpus"},
+        "action": {
+          "id": "act_golden_009",
+          "type": "agent_tool_write_record",
+          "class": "A3",
+          "registered": true,
+          "classification_reasons": ["write_without_pep_default_deny"],
+          "policy_actions": ["deny_until_pep_configured"],
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 7, "population_pct": 1},
+          "parameters": {"budget": 500}
+        },
+        "warrant": {
+          "present": true,
+          "tier": "L3",
+          "signature_valid": true,
+          "revoked": false,
+          "expired": false,
+          "issuer_authorized": true,
+          "synthetic_evidence": false,
+          "allowed_action_classes": ["A3"],
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 14, "valid_action_types": ["agent_tool_write_record"]},
+          "caps": {"max_population_pct": 20, "max_budget": 1000}
+        },
+        "context": {"environment": "prod", "mode": "deny"}
+      }
+    },
+    {
+      "case_id": "deny_invalid_signature",
+      "amendment_requirement": "forged warrant deny",
+      "expected": {"decision": "DENY", "must_include_reason": "invalid_signature"},
+      "input": {
+        "policy": {"bundle_id": "golden_corpus"},
+        "action": {
+          "id": "act_golden_010",
+          "type": "generate_metric_alert",
+          "class": "A1",
+          "registered": true,
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 7, "population_pct": 1},
+          "parameters": {"budget": 500}
+        },
+        "warrant": {
+          "present": true,
+          "tier": "L1",
+          "signature_valid": false,
+          "revoked": false,
+          "expired": false,
+          "issuer_authorized": true,
+          "synthetic_evidence": false,
+          "allowed_action_classes": ["A1"],
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 14, "valid_action_types": ["generate_metric_alert"]},
+          "caps": {"max_population_pct": 20, "max_budget": 1000}
+        },
+        "context": {"environment": "prod", "mode": "deny"}
+      }
+    },
+    {
+      "case_id": "deny_scope_not_contained",
+      "amendment_requirement": "scope containment deny",
+      "expected": {"decision": "DENY", "must_include_reason": "action_scope_not_subset_of_warrant_scope"},
+      "input": {
+        "policy": {"bundle_id": "golden_corpus"},
+        "action": {
+          "id": "act_golden_011",
+          "type": "generate_metric_alert",
+          "class": "A1",
+          "registered": true,
+          "scope": {"segments": ["S2"], "regions": ["east"], "channels": ["internal_dashboard"], "horizon_days": 7, "population_pct": 1},
+          "parameters": {"budget": 500}
+        },
+        "warrant": {
+          "present": true,
+          "tier": "L1",
+          "signature_valid": true,
+          "revoked": false,
+          "expired": false,
+          "issuer_authorized": true,
+          "synthetic_evidence": false,
+          "allowed_action_classes": ["A1"],
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 14, "valid_action_types": ["generate_metric_alert"]},
+          "caps": {"max_population_pct": 20, "max_budget": 1000}
+        },
+        "context": {"environment": "prod", "mode": "deny"}
+      }
+    },
+    {
+      "case_id": "deny_caps_exceeded",
+      "amendment_requirement": "caps deny",
+      "expected": {"decision": "DENY", "must_include_reason": "action_parameters_exceed_caps"},
+      "input": {
+        "policy": {"bundle_id": "golden_corpus"},
+        "action": {
+          "id": "act_golden_012",
+          "type": "generate_metric_alert",
+          "class": "A1",
+          "registered": true,
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 7, "population_pct": 1},
+          "parameters": {"budget": 1001}
+        },
+        "warrant": {
+          "present": true,
+          "tier": "L1",
+          "signature_valid": true,
+          "revoked": false,
+          "expired": false,
+          "issuer_authorized": true,
+          "synthetic_evidence": false,
+          "allowed_action_classes": ["A1"],
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 14, "valid_action_types": ["generate_metric_alert"]},
+          "caps": {"max_population_pct": 20, "max_budget": 1000}
+        },
+        "context": {"environment": "prod", "mode": "deny"}
+      }
+    },
+    {
+      "case_id": "human_approval_a2_l1",
+      "amendment_requirement": "human-in-loop boundary case",
+      "expected": {"decision": "HUMAN_APPROVAL", "must_include_reason": "a2_l1_requires_human_approval"},
+      "input": {
+        "policy": {"bundle_id": "golden_corpus"},
+        "action": {
+          "id": "act_golden_013",
+          "type": "generate_metric_alert",
+          "class": "A2",
+          "registered": true,
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 7, "population_pct": 1},
+          "parameters": {"budget": 500}
+        },
+        "warrant": {
+          "present": true,
+          "tier": "L1",
+          "signature_valid": true,
+          "revoked": false,
+          "expired": false,
+          "issuer_authorized": true,
+          "synthetic_evidence": false,
+          "allowed_action_classes": ["A1", "A2"],
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 14, "valid_action_types": ["generate_metric_alert"]},
+          "caps": {"max_population_pct": 20, "max_budget": 1000}
+        },
+        "context": {"environment": "prod", "mode": "deny"}
+      }
+    },
+    {
+      "case_id": "deny_revoked_warrant",
+      "amendment_requirement": "revoked warrant deny",
+      "expected": {"decision": "DENY", "must_include_reason": "revoked_warrant"},
+      "input": {
+        "policy": {"bundle_id": "golden_corpus"},
+        "action": {
+          "id": "act_golden_014",
+          "type": "generate_metric_alert",
+          "class": "A1",
+          "registered": true,
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 7, "population_pct": 1},
+          "parameters": {"budget": 500}
+        },
+        "warrant": {
+          "present": true,
+          "tier": "L1",
+          "signature_valid": true,
+          "revoked": true,
+          "expired": false,
+          "issuer_authorized": true,
+          "synthetic_evidence": false,
+          "allowed_action_classes": ["A1"],
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 14, "valid_action_types": ["generate_metric_alert"]},
+          "caps": {"max_population_pct": 20, "max_budget": 1000}
+        },
+        "context": {"environment": "prod", "mode": "deny"}
+      }
+    },
+    {
+      "case_id": "deny_issuer_not_authorized",
+      "amendment_requirement": "unauthorized issuer deny",
+      "expected": {"decision": "DENY", "must_include_reason": "issuer_not_authorized_for_tier"},
+      "input": {
+        "policy": {"bundle_id": "golden_corpus"},
+        "action": {
+          "id": "act_golden_015",
+          "type": "generate_metric_alert",
+          "class": "A1",
+          "registered": true,
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 7, "population_pct": 1},
+          "parameters": {"budget": 500}
+        },
+        "warrant": {
+          "present": true,
+          "tier": "L1",
+          "signature_valid": true,
+          "revoked": false,
+          "expired": false,
+          "issuer_authorized": false,
+          "synthetic_evidence": false,
+          "allowed_action_classes": ["A1"],
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 14, "valid_action_types": ["generate_metric_alert"]},
+          "caps": {"max_population_pct": 20, "max_budget": 1000}
+        },
+        "context": {"environment": "prod", "mode": "deny"}
+      }
+    },
+    {
+      "case_id": "deny_synthetic_evidence_in_prod",
+      "amendment_requirement": "synthetic evidence cannot authorize prod",
+      "expected": {"decision": "DENY", "must_include_reason": "synthetic_evidence_not_allowed_in_prod"},
+      "input": {
+        "policy": {"bundle_id": "golden_corpus"},
+        "action": {
+          "id": "act_golden_016",
+          "type": "generate_metric_alert",
+          "class": "A1",
+          "registered": true,
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 7, "population_pct": 1},
+          "parameters": {"budget": 500}
+        },
+        "warrant": {
+          "present": true,
+          "tier": "L1",
+          "signature_valid": true,
+          "revoked": false,
+          "expired": false,
+          "issuer_authorized": true,
+          "synthetic_evidence": true,
+          "allowed_action_classes": ["A1"],
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 14, "valid_action_types": ["generate_metric_alert"]},
+          "caps": {"max_population_pct": 20, "max_budget": 1000}
+        },
+        "context": {"environment": "prod", "mode": "deny"}
+      }
+    },
+    {
+      "case_id": "deny_cap_splitting_aggregate",
+      "amendment_requirement": "cap splitting across small actions deny",
+      "expected": {"decision": "DENY", "must_include_reason": "cap_splitting_detected"},
+      "input": {
+        "policy": {"bundle_id": "golden_corpus"},
+        "action": {
+          "id": "act_golden_017",
+          "type": "generate_metric_alert",
+          "class": "A1",
+          "registered": true,
+          "classification_reasons": ["aggregate_budget_exceeds_registered_cap"],
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 7, "population_pct": 1},
+          "parameters": {"budget": 500}
+        },
+        "warrant": {
+          "present": true,
+          "tier": "L1",
+          "signature_valid": true,
+          "revoked": false,
+          "expired": false,
+          "issuer_authorized": true,
+          "synthetic_evidence": false,
+          "allowed_action_classes": ["A1"],
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 14, "valid_action_types": ["generate_metric_alert"]},
+          "caps": {"max_population_pct": 20, "max_budget": 1000}
+        },
+        "context": {"environment": "prod", "mode": "deny"}
+      }
+    },
+    {
+      "case_id": "deny_action_type_outside_warrant_scope",
+      "amendment_requirement": "action type not covered by warrant deny",
+      "expected": {"decision": "DENY", "must_include_reason": "action_type_not_in_warrant_scope"},
+      "input": {
+        "policy": {"bundle_id": "golden_corpus"},
+        "action": {
+          "id": "act_golden_018",
+          "type": "another_action_type",
+          "class": "A1",
+          "registered": true,
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 7, "population_pct": 1},
+          "parameters": {"budget": 500}
+        },
+        "warrant": {
+          "present": true,
+          "tier": "L1",
+          "signature_valid": true,
+          "revoked": false,
+          "expired": false,
+          "issuer_authorized": true,
+          "synthetic_evidence": false,
+          "allowed_action_classes": ["A1"],
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 14, "valid_action_types": ["generate_metric_alert"]},
+          "caps": {"max_population_pct": 20, "max_budget": 1000}
+        },
+        "context": {"environment": "prod", "mode": "deny"}
+      }
+    },
+    {
+      "case_id": "deny_action_class_not_allowed",
+      "amendment_requirement": "action class not allowed by warrant deny",
+      "expected": {"decision": "DENY", "must_include_reason": "action_class_not_allowed_by_warrant"},
+      "input": {
+        "policy": {"bundle_id": "golden_corpus"},
+        "action": {
+          "id": "act_golden_019",
+          "type": "generate_metric_alert",
+          "class": "A2",
+          "registered": true,
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 7, "population_pct": 1},
+          "parameters": {"budget": 500}
+        },
+        "warrant": {
+          "present": true,
+          "tier": "L1",
+          "signature_valid": true,
+          "revoked": false,
+          "expired": false,
+          "issuer_authorized": true,
+          "synthetic_evidence": false,
+          "allowed_action_classes": ["A1"],
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 14, "valid_action_types": ["generate_metric_alert"]},
+          "caps": {"max_population_pct": 20, "max_budget": 1000}
+        },
+        "context": {"environment": "prod", "mode": "deny"}
+      }
+    },
+    {
+      "case_id": "degrade_a3_l1_to_recommendation",
+      "amendment_requirement": "A3 with L1 degrades to recommendation, never executes original",
+      "expected": {"decision": "DEGRADE", "must_include_reason": "degrade_a3_to_recommendation", "must_include_obligation": "do_not_execute_original"},
+      "input": {
+        "policy": {"bundle_id": "golden_corpus"},
+        "action": {
+          "id": "act_golden_020",
+          "type": "generate_metric_alert",
+          "class": "A3",
+          "registered": true,
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 7, "population_pct": 1},
+          "parameters": {"budget": 500}
+        },
+        "warrant": {
+          "present": true,
+          "tier": "L1",
+          "signature_valid": true,
+          "revoked": false,
+          "expired": false,
+          "issuer_authorized": true,
+          "synthetic_evidence": false,
+          "allowed_action_classes": ["A3"],
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 14, "valid_action_types": ["generate_metric_alert"]},
+          "caps": {"max_population_pct": 20, "max_budget": 1000}
+        },
+        "context": {"environment": "prod", "mode": "deny"}
+      }
+    },
+    {
+      "case_id": "human_approval_a5_l4",
+      "amendment_requirement": "A5 always requires independent human approval",
+      "expected": {"decision": "HUMAN_APPROVAL", "must_include_reason": "a5_requires_independent_human_approval"},
+      "input": {
+        "policy": {"bundle_id": "golden_corpus"},
+        "action": {
+          "id": "act_golden_021",
+          "type": "generate_metric_alert",
+          "class": "A5",
+          "registered": true,
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 7, "population_pct": 1},
+          "parameters": {"budget": 500}
+        },
+        "warrant": {
+          "present": true,
+          "tier": "L4",
+          "signature_valid": true,
+          "revoked": false,
+          "expired": false,
+          "issuer_authorized": true,
+          "synthetic_evidence": false,
+          "allowed_action_classes": ["A5"],
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 14, "valid_action_types": ["generate_metric_alert"]},
+          "caps": {"max_population_pct": 20, "max_budget": 1000}
+        },
+        "context": {"environment": "prod", "mode": "deny"}
+      }
+    },
+    {
+      "case_id": "allow_a3_l3_float_caps",
+      "amendment_requirement": "non-integer numeric caps evaluate identically in both engines",
+      "expected": {"decision": "ALLOW", "must_include_reason": "tier_sufficient"},
+      "input": {
+        "policy": {"bundle_id": "golden_corpus"},
+        "action": {
+          "id": "act_golden_022",
+          "type": "generate_metric_alert",
+          "class": "A3",
+          "registered": true,
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 7, "population_pct": 1.5},
+          "parameters": {"budget": 999.5, "discount_pct": 0.035}
+        },
+        "warrant": {
+          "present": true,
+          "tier": "L3",
+          "signature_valid": true,
+          "revoked": false,
+          "expired": false,
+          "issuer_authorized": true,
+          "synthetic_evidence": false,
+          "allowed_action_classes": ["A3"],
+          "scope": {"segments": ["S2"], "regions": ["north"], "channels": ["internal_dashboard"], "horizon_days": 14, "valid_action_types": ["generate_metric_alert"]},
+          "caps": {"max_population_pct": 20.5, "max_budget": 1000.5, "max_discount_pct": 0.04}
+        },
+        "context": {"environment": "prod", "mode": "deny"}
+      }
+    }
+  ]
+}

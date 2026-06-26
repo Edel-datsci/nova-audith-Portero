@@ -1,0 +1,31 @@
+{
+  "assets": [
+    {
+      "path": "weights/nova-auth-local-slm.Q4_K_M.gguf",
+      "role": "model",
+      "sha256": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "size_bytes": 123456789
+    },
+    {
+      "path": "LICENSE.example.txt",
+      "role": "license",
+      "sha256": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "size_bytes": 4096
+    }
+  ],
+  "bundle_type": "embedded_slm_assets",
+  "external_network_required": false,
+  "license_id": "REPLACE_WITH_MODEL_LICENSE",
+  "model_format": "gguf",
+  "model_id": "replace-with-approved-small-local-slm",
+  "notes": [
+    "Example only. Replace with real release artifact assets before desktop release.",
+    "The embedded SLM is proposal-only and cannot authorize, issue warrants, or bypass PEP/PDP."
+  ],
+  "production_authority": false,
+  "proposal_only": true,
+  "provider": "embedded_local",
+  "runtime": "llama_cpp",
+  "runtime_download_allowed": false,
+  "schema_version": "1.0"
+}

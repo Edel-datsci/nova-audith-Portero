@@ -1,0 +1,28 @@
+schema_version: "1.0"
+mode: proposal_only
+server:
+  base_url: http://127.0.0.1:8001/v1
+  api_key_env: NOVA_AUTH_LOCAL_VLLM_API_KEY
+  timeout_seconds: 2.0
+  require_private_endpoint: true
+models:
+  proposer:
+    name: gemma-4-31b-or-approved-equivalent
+    role: proposal_only
+    max_tokens: 2048
+    temperature: 0.0
+security:
+  allow_external_network: false
+  pii_redaction_required: true
+  authorization_role: none
+  production_authority: false
+  allowed_endpoint_patterns:
+    - localhost
+    - 127.0.0.1
+    - 10.0.0.0/8
+    - 172.16.0.0/12
+    - 192.168.0.0/16
+notes:
+  - "Target runtime is a private GPU endpoint running vLLM."
+  - "Colab may be used only as an experimental non-production lab."
+  - "LLM output is proposal-only and cannot authorize or issue warrants."
